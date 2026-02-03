@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bildungswege Baden-Württemberg - Interaktives Tool</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body { 
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #333; 
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.header {
+  text-align: center;
+  color: white;
+  padding: 40px 20px;
+  margin-bottom: 30px;
+}
+
+.header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.header p {
+  font-size: 1.1rem;
+  opacity: 0.95;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  overflow: hidden;
+}
+
+.tool-section {
+  padding: 40px;
+}
+
+.input-group {
+  margin-bottom: 30px;
+}
+
+.input-group label {
+  display: block;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #667eea;
+  margin-bottom: 10px;
+}
+
+.input-group select {
+  width: 100%;
+  padding: 15px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 1rem;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.input-group select:hover {
+  border-color: #667eea;
+}
+
+.input-group select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.button-group {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+button {
+  flex: 1;
+  padding: 15px 30px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+}
+
+.btn-secondary {
+  background: #f0f0f0;
+  color: #666;
+}
+
+.btn-secondary:hover {
+  background: #e0e0e0;
+}
+
+#result {
+  margin-top: 30px;
+}
+
+.result-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 20px;
+  border-radius: 12px 12px 0 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.result-content {
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 0 0 12px 12px;
+}
+
+.path-item {
+  background: white;
+  margin-bottom: 20px;
+  padding: 20px;
+  border-radius: 12px;
+  border-left: 5px solid #667eea;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+.path-item:hover {
+  transform: translateX(5px);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+.path-title {
+  font-weight: 600;
+  color: #667eea;
+  margin-bottom: 10px;
+  font-size: 1.1rem;
+}
+
+.path-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.step {
+  background: #e8eaf6;
+  padding: 8px 15px;
+  border-radius: 20px;
+  font-size: 0.95rem;
+  color: #5e35b1;
+}
+
+.arrow {
+  color: #667eea;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+.info-box {
+  background: #fff3cd;
+  border-left: 4px solid #ffc107;
+  padding: 15px;
+  margin-top: 20px;
+  border-radius: 8px;
+}
+
+.info-box p {
+  color: #856404;
+  line-height: 1.6;
+}
+
+.no-results {
+  text-align: center;
+  padding: 40px;
+  color: #999;
+}
+
+.no-results-icon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+}
+
+.special-note {
+  background: #e3f2fd;
+  border-left: 4px solid #2196f3;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #1565c0;
+}
+
+.duration-badge {
+  display: inline-block;
+  background: #4caf50;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  margin-left: 10px;
+}
+
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8rem; }
+  .tool-section { padding: 20px; }
+  .button-group { flex-direction: column; }
+  .path-steps { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎓 Bildungswege Baden-Württemberg</h1>
+  <p>Finde deinen individuellen Bildungsweg vom aktuellen Abschluss bis zu deinem Ziel. Das Tool zeigt dir alle möglichen Wege im beruflichen Bildungssystem auf.</p>
+</div>
+
+<div class="container">
+  <div class="tool-section">
+    
+    <div class="input-group">
+      <label for="start">📍 Wo stehst du aktuell?</label>
+      <select id="start">
+        <option value="">— Bitte auswählen —</option>
+        <option value="ohne">Ohne Abschluss (allgemeinbildende Schule)</option>
+        <option value="sbbz">Sonderpädagogisches Bildungs- und Beratungszentrum (SBBZ)</option>
+        <option value="vabo">VABO (Vorqualifizierungsjahr Arbeit/Beruf mit Deutschförderung)</option>
+        <option value="avdual">AVdual (Ausbildungsvorbereitung dual)</option>
+        <option value="vab">VAB (Vorqualifizierungsjahr Arbeit/Beruf)</option>
+        <option value="bej">BEJ (Berufseinstiegsjahr)</option>
+        <option value="haupt">Hauptschulabschluss</option>
+        <option value="mittlere">Mittlere Reife / Mittlerer Bildungsabschluss</option>
+        <option value="fachhoch">Fachhochschulreife</option>
+        <option value="abitur">Abitur / Allgemeine Hochschulreife</option>
+        <option value="berufsabschluss_vorhanden">Berufsabschluss (mit Hauptschulabschluss)</option>
+        <option value="meister">Meister / Techniker / Fachwirt</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label for="ziel">🎯 Welches Ziel möchtest du erreichen?</label>
+      <select id="ziel">
+        <option value="">— Bitte auswählen —</option>
+        <option value="bve">BVE (Berufsvorbereitende Einrichtung)</option>
+        <option value="foerderschule">Förderschulabschluss</option>
+        <option value="vab">VAB (Vorqualifizierungsjahr Arbeit/Beruf)</option>
+        <option value="sonderberufsschule">Sonderberufsschule</option>
+        <option value="haupt">Hauptschulabschluss</option>
+        <option value="bej_abschluss">BEJ-Abschluss</option>
+        <option value="mittlere">Mittlere Reife / Mittlerer Bildungsabschluss</option>
+        <option value="berufsabschluss">Berufsabschluss (Duale Ausbildung)</option>
+        <option value="fachhoch">Fachhochschulreife</option>
+        <option value="abitur">Abitur / Allgemeine Hochschulreife</option>
+        <option value="meister">Meister / Techniker / Fachwirt</option>
+        <option value="studium">Studium (Bachelor / Master / Promotion)</option>
+      </select>
+    </div>
+
+    <div class="button-group">
+      <button class="btn-primary" onclick="showPaths()">🔍 Wege anzeigen</button>
+      <button class="btn-secondary" onclick="reset()">🔄 Zurücksetzen</button>
+    </div>
+
+    <div id="result"></div>
+
+  </div>
+</div>
+
+<script>
+const paths = {
+  "ohne": {
+    "vab": [
+      {
+        title: "Direkter Weg über VAB",
+        steps: ["Einstieg ohne Abschluss", "VAB besuchen"],
+        note: "Das VAB bereitet dich auf das Berufsleben vor und vermittelt Grundlagen in bis zu 3 Berufsfeldern.",
+        duration: "1 Jahr"
+      }
+    ],
+    "haupt": [
+      {
+        title: "Weg über AVdual",
+        steps: ["AVdual", "Hauptschulabschluss"],
+        note: "Im AVdual wirst du individuell begleitet und bereitest dich durch Praktika auf eine Ausbildung vor.",
+        duration: "1 Jahr"
+      },
+      {
+        title: "Weg über VAB",
+        steps: ["VAB", "VAB-Abschlussprüfung", "Hauptschulabschluss (gleichwertiger Bildungsstand)"],
+        note: "Mit bestandener zentraler Abschlussprüfung (Deutsch, Mathe, ggf. Englisch) erreichst du einen dem Hauptschulabschluss gleichwertigen Bildungsstand.",
+        duration: "1 Jahr"
+      }
+    ],
+    "mittlere": [
+      {
+        title: "Weg über AVdual und 2-jährige Berufsfachschule",
+        steps: ["AVdual", "Hauptschulabschluss", "2-jährige Berufsfachschule", "Mittlere Reife"],
+        duration: "3 Jahre"
+      },
+      {
+        title: "Weg über Duale Ausbildung",
+        steps: ["AVdual", "Hauptschulabschluss", "Duale Ausbildung", "Mittlere Reife"],
+        note: "Bei guten Leistungen kann während der Ausbildung die Mittlere Reife erworben werden.",
+        duration: "3-4 Jahre"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Weg über AVdual zur Ausbildung",
+        steps: ["AVdual", "Hauptschulabschluss", "Duale Ausbildung", "Berufsabschluss"],
+        note: "AVdual bereitet dich optimal auf eine Ausbildung vor durch intensive Praktika und individuelle Begleitung.",
+        duration: "4-5 Jahre"
+      }
+    ],
+    "fachhoch": [
+      {
+        title: "Weg über Berufskolleg",
+        steps: ["AVdual", "Hauptschulabschluss", "Mittlere Reife", "Berufskolleg", "Fachhochschulreife"],
+        duration: "4-5 Jahre"
+      }
+    ],
+    "abitur": [
+      {
+        title: "Weg über Berufliches Gymnasium",
+        steps: ["AVdual", "Hauptschulabschluss", "Mittlere Reife", "Berufliches Gymnasium", "Abitur"],
+        duration: "6 Jahre"
+      }
+    ],
+    "meister": [
+      {
+        title: "Weg über Ausbildung und Aufstiegsfortbildung",
+        steps: ["AVdual", "Hauptschulabschluss", "Duale Ausbildung", "Berufspraxis", "Aufstiegsfortbildung", "Meister/Techniker/Fachwirt"],
+        duration: "8-10 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Weg über Abitur",
+        steps: ["AVdual", "Hauptschulabschluss", "Mittlere Reife", "Berufliches Gymnasium", "Abitur", "Studium"],
+        duration: "9+ Jahre"
+      }
+    ]
+  },
+  
+  "sbbz": {
+    "foerderschule": [
+      {
+        title: "Förderschulabschluss am SBBZ",
+        steps: ["SBBZ", "Förderschulabschluss"],
+        note: "Individueller Bildungsgang im SBBZ mit Förderschwerpunkt.",
+        duration: "variabel"
+      }
+    ],
+    "vab": [
+      {
+        title: "Übergang in VAB",
+        steps: ["SBBZ", "VAB"],
+        note: "Vorbereitung auf das Berufsleben mit sonderpädagogischer Unterstützung.",
+        duration: "1 Jahr"
+      }
+    ],
+    "sonderberufsschule": [
+      {
+        title: "Übergang in Sonderberufsschule",
+        steps: ["SBBZ", "Sonderberufsschule"],
+        note: "Für Jugendliche mit Förderbedarf im Bereich Lernen.",
+        duration: "variabel"
+      }
+    ],
+    "haupt": [
+      {
+        title: "Direkter Weg zum Hauptschulabschluss",
+        steps: ["SBBZ", "Hauptschulabschluss"],
+        note: "Bei entsprechenden Leistungen direkt am SBBZ möglich.",
+        duration: "variabel"
+      },
+      {
+        title: "Weg über Kooperationsklasse",
+        steps: ["SBBZ Klasse 9", "VAB (Kooperationsklasse)", "Hauptschulabschluss (gleichwertiger Bildungsstand)"],
+        note: "Intensive zweijährige Förderung in enger Zusammenarbeit mit beruflichen Schulen.",
+        duration: "2 Jahre"
+      }
+    ],
+    "mittlere": [
+      {
+        title: "Weg über 2-jährige Berufsfachschule",
+        steps: ["SBBZ", "Hauptschulabschluss", "2-jährige Berufsfachschule", "Mittlere Reife"],
+        duration: "2+ Jahre"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Weg über Duale Ausbildung",
+        steps: ["SBBZ", "Hauptschulabschluss", "Duale Ausbildung", "Berufsabschluss"],
+        note: "Mit Unterstützung durch Berufsberatung und ggf. Reha-Maßnahmen.",
+        duration: "3-4 Jahre"
+      },
+      {
+        title: "Weg über Fachpraktiker-Ausbildung",
+        steps: ["SBBZ", "Berufsvorbereitung", "Außerbetriebliche Reha-Ausbildung", "Fachpraktiker-Abschluss"],
+        note: "Für Jugendliche mit besonderem Förderbedarf, die einer besonderen Förderung bedürfen.",
+        duration: "3-4 Jahre"
+      }
+    ],
+    "fachhoch": [
+      {
+        title: "Weg über Berufskolleg",
+        steps: ["SBBZ", "Hauptschulabschluss", "Mittlere Reife", "Berufskolleg", "Fachhochschulreife"],
+        duration: "4-5 Jahre"
+      }
+    ],
+    "abitur": [
+      {
+        title: "Weg über Berufliches Gymnasium",
+        steps: ["SBBZ", "Hauptschulabschluss", "Mittlere Reife", "Berufliches Gymnasium", "Abitur"],
+        duration: "5-6 Jahre"
+      }
+    ]
+  },
+  
+  "vabo": {
+    "vab": [
+      {
+        title: "Übergang nach VABO",
+        steps: ["VABO (Deutschförderung)", "VAB"],
+        note: "Nach Erwerb ausreichender Deutschkenntnisse (ca. B1-Niveau).",
+        duration: "1 Jahr"
+      }
+    ],
+    "haupt": [
+      {
+        title: "Weg über AVdual",
+        steps: ["VABO", "AVdual", "Hauptschulabschluss"],
+        note: "Wichtig: Ausreichende Deutschkenntnisse erforderlich für den Übergang.",
+        duration: "2 Jahre"
+      }
+    ],
+    "mittlere": [
+      {
+        title: "Weg über AVdual und Berufsfachschule",
+        steps: ["VABO", "AVdual", "Hauptschulabschluss", "2-jährige Berufsfachschule", "Mittlere Reife"],
+        duration: "4 Jahre"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Weg zur Ausbildung",
+        steps: ["VABO", "AVdual", "Hauptschulabschluss", "Duale Ausbildung", "Berufsabschluss"],
+        note: "Ggf. mit Unterstützung durch ausbildungsbegleitende Hilfen (abH).",
+        duration: "5-6 Jahre"
+      }
+    ],
+    "fachhoch": [
+      {
+        title: "Weg über Berufskolleg",
+        steps: ["VABO", "AVdual", "Hauptschulabschluss", "Mittlere Reife", "Berufskolleg", "Fachhochschulreife"],
+        duration: "5-6 Jahre"
+      }
+    ],
+    "abitur": [
+      {
+        title: "Weg über Berufliches Gymnasium",
+        steps: ["VABO", "AVdual", "Hauptschulabschluss", "Mittlere Reife", "Berufliches Gymnasium", "Abitur"],
+        duration: "7 Jahre"
+      }
+    ]
+  },
+  
+  "avdual": {
+    "haupt": [
+      {
+        title: "AVdual-Abschluss",
+        steps: ["AVdual", "Zentrale Abschlussprüfung", "Hauptschulabschluss (gleichwertiger Bildungsstand)"],
+        note: "Prüfung in Deutsch, Mathematik und ggf. Englisch.",
+        duration: "1 Jahr"
+      }
+    ],
+    "mittlere": [
+      {
+        title: "Weg über 2-jährige Berufsfachschule",
+        steps: ["AVdual", "Hauptschulabschluss", "2-jährige Berufsfachschule", "Mittlere Reife"],
+        note: "Bei guten Leistungen kann ggf. das 2. Jahr der BFS direkt erreicht werden.",
+        duration: "2-3 Jahre"
+      },
+      {
+        title: "Weg über Duale Ausbildung",
+        steps: ["AVdual", "Hauptschulabschluss", "Duale Ausbildung", "Mittlere Reife (bei guten Leistungen)"],
+        note: "Zusatzqualifikation während der Ausbildung möglich.",
+        duration: "3-4 Jahre"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Direkter Weg zur Ausbildung",
+        steps: ["AVdual", "Duale Ausbildung", "Berufsabschluss"],
+        note: "Hauptziel von AVdual: Übergang in Ausbildung durch intensive Praktika und individuelle Begleitung.",
+        duration: "3-4 Jahre"
+      }
+    ],
+    "fachhoch": [
+      {
+        title: "Weg über Berufskolleg",
+        steps: ["AVdual", "Hauptschulabschluss", "Mittlere Reife", "Berufskolleg", "Fachhochschulreife"],
+        duration: "4-5 Jahre"
+      }
+    ],
+    "abitur": [
+      {
+        title: "Weg über Berufliches Gymnasium",
+        steps: ["AVdual", "Hauptschulabschluss", "Mittlere Reife", "Berufliches Gymnasium (3-jährig)", "Abitur"],
+        duration: "6 Jahre"
+      }
+    ],
+    "meister": [
+      {
+        title: "Weg über Ausbildung und Aufstiegsfortbildung",
+        steps: ["AVdual", "Duale Ausbildung", "Berufspraxis", "Aufstiegsfortbildung", "Meister/Techniker/Fachwirt"],
+        duration: "8-10 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Weg über Abitur",
+        steps: ["AVdual", "Hauptschulabschluss", "Mittlere Reife", "Berufliches Gymnasium", "Abitur", "Studium"],
+        duration: "9+ Jahre"
+      }
+    ]
+  },
+  
+  "vab": {
+    "haupt": [
+      {
+        title: "VAB-Abschluss",
+        steps: ["VAB", "Zentrale Abschlussprüfung", "Hauptschulabschluss (gleichwertiger Bildungsstand)"],
+        note: "Prüfung in Deutsch, Mathematik und ggf. Englisch.",
+        duration: "1 Jahr"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Weg zur Ausbildung",
+        steps: ["VAB", "Duale Ausbildung", "Berufsabschluss"],
+        note: "VAB vermittelt berufliches Grundwissen in bis zu 3 Berufsfeldern.",
+        duration: "3-4 Jahre"
+      }
+    ],
+    "mittlere": [
+      {
+        title: "Weg über Berufsfachschule",
+        steps: ["VAB", "VAB-Abschluss", "2-jährige Berufsfachschule", "Mittlere Reife"],
+        duration: "3 Jahre"
+      }
+    ]
+  },
+  
+  "bej": {
+    "bej_abschluss": [
+      {
+        title: "BEJ-Abschluss",
+        steps: ["BEJ", "Zentrale Abschlussprüfung", "BEJ-Abschluss"],
+        note: "Eigener Abschluss, der auf dem Hauptschulabschluss aufbaut. Vermittelt Inhalte von etwa der Hälfte des ersten Ausbildungsjahres.",
+        duration: "1 Jahr"
+      }
+    ],
+    "mittlere": [
+      {
+        title: "Weg über Berufsfachschule",
+        steps: ["BEJ", "BEJ-Abschluss", "2-jährige Berufsfachschule", "Mittlere Reife"],
+        duration: "3 Jahre"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Weg zur Ausbildung",
+        steps: ["BEJ", "BEJ-Abschluss", "Duale Ausbildung", "Berufsabschluss"],
+        note: "BEJ kann bei der Ausbildung angerechnet werden.",
+        duration: "3-4 Jahre"
+      },
+      {
+        title: "Weg über BEJ-Teilqualifikation",
+        steps: ["BEJ-Teilqualifikation", "90-tägiges Praktikum", "Kammergeprüfte Teilqualifikation", "Duale Ausbildung"],
+        note: "Besondere Form des BEJ mit zertifizierter Teilqualifikation.",
+        duration: "3-4 Jahre"
+      }
+    ]
+  },
+  
+  "haupt": {
+    "mittlere": [
+      {
+        title: "Weg über 2-jährige Berufsfachschule",
+        steps: ["Hauptschulabschluss", "2-jährige Berufsfachschule", "Mittlere Reife"],
+        note: "Die Berufsfachschule (Fachschulreife) vermittelt gleichzeitig berufliche Grundbildung.",
+        duration: "2 Jahre"
+      },
+      {
+        title: "Weg über Duale Ausbildung",
+        steps: ["Hauptschulabschluss", "Duale Ausbildung", "Mittlere Reife"],
+        note: "Bei guten Leistungen während der Ausbildung kann die Mittlere Reife zusätzlich erworben werden.",
+        duration: "3 Jahre"
+      },
+      {
+        title: "Weg über Abendschule",
+        steps: ["Hauptschulabschluss", "Abendrealschule / VHS", "Mittlere Reife"],
+        note: "Berufsbegleitend oder in Vollzeit möglich.",
+        duration: "1-2 Jahre"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Direkter Weg zur Dualen Ausbildung",
+        steps: ["Hauptschulabschluss", "Duale Ausbildung", "Berufsabschluss"],
+        note: "Mit Hauptschulabschluss stehen dir viele Ausbildungsberufe offen.",
+        duration: "2-3,5 Jahre"
+      },
+      {
+        title: "Weg über einjährige Berufsfachschule",
+        steps: ["Hauptschulabschluss", "1-jährige Berufsfachschule", "Duale Ausbildung", "Berufsabschluss"],
+        note: "BFS kann auf die Ausbildung angerechnet werden.",
+        duration: "3-4 Jahre"
+      }
+    ],
+    "fachhoch": [
+      {
+        title: "Weg über Berufskolleg",
+        steps: ["Hauptschulabschluss", "Mittlere Reife", "Berufskolleg", "Fachhochschulreife"],
+        duration: "3-4 Jahre"
+      },
+      {
+        title: "Weg über Duale Ausbildung mit Zusatzqualifikation",
+        steps: ["Hauptschulabschluss", "Mittlere Reife", "Duale Ausbildung + Zusatzunterricht", "Fachhochschulreife"],
+        note: "Ausbildungsbegleitender Erwerb der Fachhochschulreife an vielen Berufsschulen möglich.",
+        duration: "5-6 Jahre"
+      }
+    ],
+    "abitur": [
+      {
+        title: "Weg über Berufliches Gymnasium",
+        steps: ["Hauptschulabschluss", "Mittlere Reife", "Berufliches Gymnasium (3-jährig)", "Abitur"],
+        duration: "5 Jahre"
+      },
+      {
+        title: "Weg über Abendgymnasium/BOS",
+        steps: ["Hauptschulabschluss", "Mittlere Reife + Berufserfahrung", "Abendgymnasium/BOS", "Abitur"],
+        note: "Voraussetzung: Abgeschlossene Berufsausbildung oder mehrjährige Berufstätigkeit.",
+        duration: "variabel"
+      }
+    ],
+    "meister": [
+      {
+        title: "Weg über Ausbildung und Aufstiegsfortbildung",
+        steps: ["Hauptschulabschluss", "Duale Ausbildung", "Berufspraxis", "Aufstiegsfortbildung", "Meister/Techniker/Fachwirt"],
+        note: "Meisterbrief berechtigt auch zum Hochschulstudium.",
+        duration: "7-10 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Klassischer Weg über Abitur",
+        steps: ["Hauptschulabschluss", "Mittlere Reife", "Berufliches Gymnasium", "Abitur", "Studium"],
+        duration: "8+ Jahre"
+      },
+      {
+        title: "Weg über berufliche Qualifikation",
+        steps: ["Hauptschulabschluss", "Duale Ausbildung", "Berufspraxis", "Meister/Techniker", "Studium"],
+        note: "Meister/Techniker erhalten allgemeine Hochschulzugangsberechtigung.",
+        duration: "10+ Jahre"
+      }
+    ]
+  },
+  
+  "mittlere": {
+    "fachhoch": [
+      {
+        title: "Weg über Berufskolleg",
+        steps: ["Mittlere Reife", "Berufskolleg (1- oder 2-jährig)", "Fachhochschulreife"],
+        note: "Je nach Berufskolleg 1 oder 2 Jahre.",
+        duration: "1-2 Jahre"
+      },
+      {
+        title: "Weg über Gymnasiale Oberstufe",
+        steps: ["Mittlere Reife", "Gymnasiale Oberstufe", "Schulischer Teil der Fachhochschulreife", "Praktikum", "Fachhochschulreife"],
+        note: "Beim Verlassen der gymn. Oberstufe nach 2 Jahren mit qualifizierten Leistungen + einjähriges Praktikum.",
+        duration: "2-3 Jahre"
+      },
+      {
+        title: "Weg über Duale Ausbildung mit Zusatzqualifikation",
+        steps: ["Mittlere Reife", "Duale Ausbildung + Zusatzunterricht", "Fachhochschulreife"],
+        note: "Ausbildungsbegleitender Erwerb der Fachhochschulreife.",
+        duration: "3 Jahre"
+      }
+    ],
+    "abitur": [
+      {
+        title: "Weg über Gymnasiale Oberstufe",
+        steps: ["Mittlere Reife", "Gymnasiale Oberstufe (allgemeinbildendes Gymnasium)", "Abitur"],
+        note: "Voraussetzung: Versetzung in Klasse 11 oder entsprechende Leistungen.",
+        duration: "3 Jahre"
+      },
+      {
+        title: "Weg über Berufliches Gymnasium",
+        steps: ["Mittlere Reife", "Berufliches Gymnasium (3-jährig)", "Abitur"],
+        note: "Berufliches Gymnasium verbindet Allgemeinbildung mit beruflicher Orientierung.",
+        duration: "3 Jahre"
+      }
+    ],
+    "berufsabschluss": [
+      {
+        title: "Direkter Weg zur Dualen Ausbildung",
+        steps: ["Mittlere Reife", "Duale Ausbildung", "Berufsabschluss"],
+        note: "Mit Mittlerer Reife stehen dir nahezu alle Ausbildungsberufe offen.",
+        duration: "2-3,5 Jahre"
+      },
+      {
+        title: "Weg über vollschulische Ausbildung",
+        steps: ["Mittlere Reife", "Berufsfachschule (vollschulisch)", "Berufsabschluss"],
+        note: "Z.B. für soziale, pflegerische oder gestalterische Berufe.",
+        duration: "2-3 Jahre"
+      }
+    ],
+    "meister": [
+      {
+        title: "Weg über Ausbildung und Aufstiegsfortbildung",
+        steps: ["Mittlere Reife", "Duale Ausbildung", "Berufspraxis", "Aufstiegsfortbildung", "Meister/Techniker/Fachwirt"],
+        duration: "6-9 Jahre"
+      },
+      {
+        title: "Weg über Fachschule",
+        steps: ["Mittlere Reife", "Duale Ausbildung", "Berufspraxis", "Fachschule (z.B. Technikerschule)", "Staatlich geprüfter Techniker"],
+        note: "Fachschulen dauern in der Regel 2 Jahre (Vollzeit) oder 3-4 Jahre (Teilzeit).",
+        duration: "6-8 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Klassischer Weg über Abitur",
+        steps: ["Mittlere Reife", "Gymnasiale Oberstufe", "Abitur", "Studium"],
+        duration: "6+ Jahre"
+      },
+      {
+        title: "Weg über Fachhochschulreife",
+        steps: ["Mittlere Reife", "Berufskolleg", "Fachhochschulreife", "Studium (FH/BA)"],
+        note: "Fachhochschulreife berechtigt zum Studium an Fachhochschulen und Dualen Hochschulen.",
+        duration: "5+ Jahre"
+      }
+    ]
+  },
+  
+  "fachhoch": {
+    "abitur": [
+      {
+        title: "Weg über Berufliches Gymnasium",
+        steps: ["Fachhochschulreife", "Berufliches Gymnasium (Klasse 12+13)", "Abitur"],
+        note: "Quereinstieg in Klasse 12 ggf. möglich, meist aber Einstieg in Klasse 11 erforderlich.",
+        duration: "2-3 Jahre"
+      },
+      {
+        title: "Weg über Berufsoberschule",
+        steps: ["Fachhochschulreife", "Berufsoberschule (BOS)", "Abitur"],
+        note: "Voraussetzung: Abgeschlossene Berufsausbildung.",
+        duration: "2 Jahre"
+      }
+    ],
+    "meister": [
+      {
+        title: "Weg über Ausbildung und Aufstiegsfortbildung",
+        steps: ["Fachhochschulreife", "Duale Ausbildung", "Berufspraxis", "Aufstiegsfortbildung", "Meister/Techniker/Fachwirt"],
+        duration: "6-8 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Direktes Studium",
+        steps: ["Fachhochschulreife", "Studium an Fachhochschule/Dualer Hochschule"],
+        note: "Fachhochschulreife berechtigt zum Studium an Fachhochschulen, Dualen Hochschulen und (in BW) zu bestimmten Bachelorstudiengängen an Universitäten.",
+        duration: "3-4 Jahre Bachelor"
+      }
+    ]
+  },
+  
+  "abitur": {
+    "meister": [
+      {
+        title: "Weg über Ausbildung und Aufstiegsfortbildung",
+        steps: ["Abitur", "Duale Ausbildung", "Berufspraxis", "Aufstiegsfortbildung", "Meister/Techniker/Fachwirt"],
+        note: "Auch mit Abitur kann eine Ausbildung und anschließende Aufstiegsfortbildung sinnvoll sein.",
+        duration: "6-8 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Direktes Studium",
+        steps: ["Abitur", "Studium an Universität/Hochschule/Dualer Hochschule"],
+        note: "Abitur berechtigt zum Studium aller Studiengänge an allen Hochschulen in Deutschland.",
+        duration: "3-5 Jahre Bachelor, 1-2 Jahre Master"
+      }
+    ]
+  },
+  
+  "berufsabschluss_vorhanden": {
+    "mittlere": [
+      {
+        title: "Erwerb während der Ausbildung",
+        steps: ["Hauptschulabschluss + Duale Ausbildung", "Mittlere Reife"],
+        note: "Kann bei guten Leistungen während der Ausbildung erworben werden.",
+        duration: "bereits erworben"
+      }
+    ],
+    "fachhoch": [
+      {
+        title: "Weg über Berufskolleg",
+        steps: ["Berufsabschluss", "Berufskolleg zum Erwerb der FHR", "Fachhochschulreife"],
+        note: "Voraussetzung: Mittlere Reife.",
+        duration: "1-2 Jahre"
+      },
+      {
+        title: "Weg über Berufsoberschule",
+        steps: ["Berufsabschluss", "Berufsoberschule (BOS)", "Fachhochschulreife"],
+        note: "Nach 1 Jahr an der BOS.",
+        duration: "1 Jahr"
+      }
+    ],
+    "abitur": [
+      {
+        title: "Weg über Berufsoberschule",
+        steps: ["Berufsabschluss", "Berufsoberschule (BOS) Klasse 12+13", "Abitur"],
+        note: "Voraussetzung: Mittlere Reife + Berufsabschluss.",
+        duration: "2 Jahre"
+      },
+      {
+        title: "Weg über Abendgymnasium",
+        steps: ["Berufsabschluss", "Abendgymnasium", "Abitur"],
+        note: "Berufsbegleitend möglich.",
+        duration: "3-4 Jahre"
+      }
+    ],
+    "meister": [
+      {
+        title: "Weg über Aufstiegsfortbildung",
+        steps: ["Berufsabschluss", "Berufspraxis (meist 1-3 Jahre)", "Aufstiegsfortbildung", "Meister/Techniker/Fachwirt"],
+        note: "Je nach Fortbildung unterschiedliche Voraussetzungen bei der Berufspraxis.",
+        duration: "3-5 Jahre"
+      },
+      {
+        title: "Weg über Fachschule",
+        steps: ["Berufsabschluss", "Berufspraxis", "Fachschule (z.B. Technikerschule)", "Staatlich geprüfter Techniker"],
+        duration: "3-5 Jahre"
+      }
+    ],
+    "studium": [
+      {
+        title: "Weg über berufliche Qualifikation",
+        steps: ["Berufsabschluss", "Berufspraxis (3 Jahre)", "Eignungsprüfung/Probestudium", "Studium"],
+        note: "Studium ohne Abitur für beruflich Qualifizierte möglich (meist fachgebunden).",
+        duration: "6+ Jahre"
+      }
+    ]
+  },
+  
+  "meister": {
+    "studium": [
+      {
+        title: "Direktes Studium",
+        steps: ["Meister/Techniker/Fachwirt", "Studium an allen Hochschulen"],
+        note: "Meister/Techniker/Fachwirt sind der allgemeinen Hochschulreife gleichgestellt und berechtigen zum Studium aller Studiengänge.",
+        duration: "3-5 Jahre Bachelor"
+      }
+    ]
+  }
+};
+
+function showPaths() {
+  const start = document.getElementById("start").value;
+  const ziel = document.getElementById("ziel").value;
+  const resultDiv = document.getElementById("result");
+  
+  // Reset
+  resultDiv.innerHTML = "";
+  
+  // Validierung
+  if (!start || !ziel) {
+    resultDiv.innerHTML = `
+      <div class="no-results">
+        <div class="no-results-icon">⚠️</div>
+        <p><strong>Bitte wähle sowohl einen Startpunkt als auch ein Ziel aus.</strong></p>
+      </div>
+    `;
+    return;
+  }
+  
+  // Prüfe ob Start = Ziel
+  if (start === ziel) {
+    resultDiv.innerHTML = `
+      <div class="no-results">
+        <div class="no-results-icon">✓</div>
+        <p><strong>Du hast dein Ziel bereits erreicht!</strong></p>
+        <p style="margin-top: 10px;">Du befindest dich bereits auf dem gewünschten Bildungsniveau.</p>
+      </div>
+    `;
+    return;
+  }
+  
+  // Suche Wege
+  const availablePaths = paths[start]?.[ziel];
+  
+  if (!availablePaths || availablePaths.length === 0) {
+    resultDiv.innerHTML = `
+      <div class="result-header">
+        ⚠️ Keine direkten Wege gefunden
+      </div>
+      <div class="result-content">
+        <div class="no-results">
+          <p><strong>Für diese Kombination gibt es keine vordefiniertenWege im System.</strong></p>
+          <p style="margin-top: 15px;">Dies kann verschiedene Gründe haben:</p>
+          <ul style="margin: 15px 0 15px 20px; text-align: left;">
+            <li>Der gewünschte Abschluss liegt unter deinem aktuellen Niveau</li>
+            <li>Es sind Zwischenschritte erforderlich, die nicht direkt führen</li>
+            <li>Es gibt besondere Zugangsvoraussetzungen</li>
+          </ul>
+          <div class="info-box" style="text-align: left;">
+            <p><strong>💡 Empfehlung:</strong> Kontaktiere die Berufsberatung der Agentur für Arbeit oder die Schulsozialarbeit für eine individuelle Beratung. Diese können dir spezielle Wege und Fördermöglichkeiten aufzeigen.</p>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+  
+  // Zeige Wege an
+  let html = `
+    <div class="result-header">
+      ✨ ${availablePaths.length} ${availablePaths.length === 1 ? 'Weg gefunden' : 'Wege gefunden'}
+    </div>
+    <div class="result-content">
+  `;
+  
+  availablePaths.forEach((path, index) => {
+    html += `
+      <div class="path-item">
+        <div class="path-title">
+          Weg ${index + 1}: ${path.title}
+          ${path.duration ? `<span class="duration-badge">⏱️ ${path.duration}</span>` : ''}
+        </div>
+        <div class="path-steps">
+    `;
+    
+    path.steps.forEach((step, stepIndex) => {
+      html += `<span class="step">${step}</span>`;
+      if (stepIndex < path.steps.length - 1) {
+        html += `<span class="arrow">→</span>`;
+      }
+    });
+    
+    html += `</div>`;
+    
+    if (path.note) {
+      html += `
+        <div class="special-note">
+          <strong>ℹ️ Hinweis:</strong> ${path.note}
+        </div>
+      `;
+    }
+    
+    html += `</div>`;
+  });
+  
+  html += `
+      <div class="info-box">
+        <p><strong>💡 Wichtig:</strong> Die angezeigten Wege sind die häufigsten und regulären Bildungspfade. Es können je nach individueller Situation auch Sonderwege, besondere Förderungen oder zusätzliche Möglichkeiten bestehen.</p>
+        <p style="margin-top: 10px;"><strong>Beratung nutzen:</strong> Für eine persönliche Bildungsberatung wende dich an die Berufsberatung der Agentur für Arbeit, die Schulsozialarbeit oder die jeweilige Schule.</p>
+      </div>
+    </div>
+  `;
+  
+  resultDiv.innerHTML = html;
+  
+  // Smooth scroll zu Ergebnissen
+  resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function reset() {
+  document.getElementById("start").value = "";
+  document.getElementById("ziel").value = "";
+  document.getElementById("result").innerHTML = "";
+}
+
+// Enter-Taste Support
+document.addEventListener('DOMContentLoaded', function() {
+  const selects = document.querySelectorAll('select');
+  selects.forEach(select => {
+    select.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        showPaths();
+      }
+    });
+  });
+});
+</script>
+
+</body>
+</html>
